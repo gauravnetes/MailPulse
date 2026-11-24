@@ -1,0 +1,118 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  googleId  String   @unique
+  email     String   @unique
+  name      String
+  avatarUrl String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  senders          Sender[]
+  campaigns        Campaign[]
+  emails           Email[]
+  slackIntegration SlackIntegration?
+
+  @@map("users")
+}
+
+model Sender {
+  id          String   @id @default(cuid())
+  userId      String
+  email       String
+  smtpHost    String
+  smtpPort    Int
+  smtpUser    String
+  smtpPassEnc String   // AES-256-GCM encrypted
+  createdAt   DateTime @default(now())
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaigns Campaign[]
+  emails    Email[]
+
+  @@index([userId])
+  @@map("senders")
+}
+
+model Campaign {
+  id              String   @id @default(cuid())
+  userId          String
+  senderId        String
+  subject         String   @db.Text
+  bodyHtml        String   @db.LongText
+  startTime       DateTime
+  delaySeconds    Int      @default(0)
+  hourlyLimit     Int      @default(200)
+  idempotencyKey  String?
+  payloadHash     String?  // sha256 of canonicalised payload for 409 check
+  createdAt       DateTime @default(now())
+
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sender Sender   @relation(fields: [senderId], references: [id])
+  emails Email[]
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId])
+  @@map("campaigns")
+}
+
+enum EmailStatus {
+  scheduled
+  processing
+  sent
+  failed
+}
+
+model Email {
+  id                   String      @id @default(cuid())
+  campaignId           String
+  userId               String
+  senderId             String
+  recipient            String
+  subject              String      @db.Text
+  scheduledAt          DateTime
+  status               EmailStatus @default(scheduled)
+  enqueuedAt           DateTime?   // set after BullMQ confirms the job
+  processingStartedAt  DateTime?
+  processingLeaseUntil DateTime?
+  claimToken           String?     // per-claim random token; guards finalize/release writes
+  sentAt               DateTime?
+  messageId            String?
+  previewUrl           String?
+  error                String?     @db.Text
+  attempts             Int         @default(0) // SMTP attempts only (not claim count)
+  createdAt            DateTime    @default(now())
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sender   Sender   @relation(fields: [senderId], references: [id])
+
+  @@index([userId, status, scheduledAt])
+  @@index([senderId, status])
+  @@index([status, processingLeaseUntil])
+  @@index([status, enqueuedAt])
+  @@map("emails")
+}
+
+model SlackIntegration {
+  id             String    @id @default(cuid())
+  userId         String    @unique
+  webhookUrlEnc  String    // AES-256-GCM encrypted
+  channel        String
+  teamName       String
+  lastNotifiedAt DateTime? // audit only — not used for dedupe
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("slack_integrations")
+}

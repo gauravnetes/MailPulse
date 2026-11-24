@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --color-brand: #00A859;
+  --color-brand-hover: #00924D;
+  --color-brand-soft: #E6F6EE;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+.editor-content:empty:before {
+  content: attr(data-placeholder);
+  color: #9CA3AF;
+  pointer-events: none;
+}

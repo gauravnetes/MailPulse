@@ -1,0 +1,47 @@
+services:
+  - type: web
+    name: reachinbox-scheduler-api
+    runtime: node
+    plan: free
+    buildCommand: npm install && npx prisma generate --workspace=backend && npm run build --workspace=backend
+    startCommand: npm run start --workspace=backend
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: RUN_WORKER_IN_PROCESS
+        value: 'true'
+      - key: DEV_AUTH_BYPASS
+        value: 'false'
+      - key: PORT
+        value: '4000'
+      - key: FRONTEND_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: ELASTICSEARCH_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ENCRYPTION_KEY
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
+      - key: BULL_BOARD_USER
+        value: admin
+      - key: BULL_BOARD_PASS
+        sync: false
+      - key: WORKER_CONCURRENCY
+        value: '5'
+      - key: MIN_DELAY_BETWEEN_EMAILS_MS
+        value: '2000'
+      - key: MAX_EMAILS_PER_HOUR_PER_SENDER
+        value: '200'
+      - key: RATE_LIMIT_WINDOW_MS
+        value: '3600000'
