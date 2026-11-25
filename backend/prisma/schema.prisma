@@ -31,7 +31,7 @@ model Sender {
   smtpHost    String
   smtpPort    Int
   smtpUser    String
-  smtpPassEnc String   // AES-256-GCM encrypted
+  smtpPassEnc String   @db.Text // AES-256-GCM encrypted
   createdAt   DateTime @default(now())
 
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -105,7 +105,7 @@ model Email {
 model SlackIntegration {
   id             String    @id @default(cuid())
   userId         String    @unique
-  webhookUrlEnc  String    // AES-256-GCM encrypted
+  webhookUrlEnc  String    @db.Text // AES-256-GCM encrypted
   channel        String
   teamName       String
   lastNotifiedAt DateTime? // audit only — not used for dedupe
