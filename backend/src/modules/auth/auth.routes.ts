@@ -95,7 +95,10 @@ authRouter.get('/google/callback', async (req: Request, res: Response, next: Nex
       avatarUrl: user.avatarUrl,
     };
 
-    res.redirect(`${env.FRONTEND_URL}/dashboard`);
+    req.session.save((saveErr) => {
+      if (saveErr) return next(saveErr);
+      res.redirect(`${env.FRONTEND_URL}/dashboard`);
+    });
   } catch (err) {
     next(err);
   }
