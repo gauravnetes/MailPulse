@@ -14,7 +14,7 @@ A full-stack email scheduler. You upload a list of recipients, pick a start time
 
 | Requirement | How it is done |
 |---|---|
-| Accept schedule requests via API | `POST /api/campaigns` |
+| Accept schedule requests via API | `POST /api/campaigns` (one campaign per Compose submission, one job per recipient) |
 | Store in a relational DB | MySQL 8 through Prisma |
 | Schedule without cron | One BullMQ delayed job per email. No cron library or OS cron is used |
 | Multiple senders via Ethereal | `senders` table, one Nodemailer transport per sender |
@@ -175,6 +175,27 @@ flowchart LR
     R -->|find unfinished emails| DB
 ```
 
+### Why campaigns?
+
+The assignment describes one Compose form: a subject, a body, a list of recipients, a start time, a delay between emails and an hourly limit. Those settings belong to a whole batch, not to a single email. So we model one Compose submission as a **campaign**, and every recipient in it becomes its own `Email` row and its own BullMQ job.
+
+```
+Campaign (subject, body, sender, start time, delay, hourly limit)
+   |-- Email 1 (recipient A)  -> one delayed job
+   |-- Email 2 (recipient B)  -> one delayed job
+   `-- Email N (recipient N)  -> one delayed job
+```
+
+Why this helps:
+- **The form fields have a clear home.** "Delay between emails" and "Hourly limit" are stored once on the campaign and applied to all of its emails.
+- **Consistent hourly limits.** The campaign limit is its own counter, separate from the sender limit. Two campaigns that share a sender can never break the sender's quota, whichever one is checked first.
+- **One request, one transaction.** `POST /api/campaigns` is the schedule API. It saves the campaign and all its emails together, so a failure never leaves half a batch behind.
+- **Safe double-clicks.** The `Idempotency-Key` is checked once per submission, so clicking Schedule twice creates one campaign.
+- **Per-email reliability.** Because each recipient is a separate job, each email is claimed, retried and tracked on its own. One failed email does not affect the others.
+- **Simple for single emails.** A single email is just a campaign with one recipient, so there is only one code path to maintain.
+
+The dashboard still shows individual emails (as the assignment asks). The campaign is the grouping behind the scenes.
+
 ### Scheduling
 
 1. `POST /api/campaigns` saves the campaign and one `Email` row per recipient in MySQL, in a single transaction. Email *n* is scheduled at `startTime + n × delay`.
@@ -307,6 +328,7 @@ The script schedules 1500 emails across 2 senders and prints the sends per sende
 - **Direct Elasticsearch indexing** with a `reindex` script, instead of a separate indexing queue.
 - **Slack** notifies on sender-limit hits only. If Slack is down, the message may be skipped, but emails are never lost.
 - **Minimum delay** is applied per sender.
+- **Campaigns:** the assignment does not mention campaigns. We added them as the container for one Compose submission (see "Why campaigns?"). The cost is one extra table; the benefit is clear per-batch settings and limits.
 - **Login page:** only the Google button is shown. The email/password form in the Figma is not built because the assignment only asks for Google login.
 - **Not built:** attachments, star and filter buttons.
 - **Ethereal** accounts are throwaway test accounts.
