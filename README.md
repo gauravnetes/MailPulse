@@ -161,18 +161,18 @@ If Slack is not connected, hitting a rate limit does nothing extra and nothing c
 
 ```mermaid
 flowchart LR
-    UI["React dashboard"] -->|"1. POST /api/campaigns"| API["Express API"]
-    API -->|"2. save campaign and emails, one transaction"| DB[("MySQL")]
-    API -->|"3. add delayed jobs, jobId = email id"| Q[("Redis + BullMQ")]
-    API -->|"4. index emails"| ES[("Elasticsearch")]
-    Q -->|"5. job is due"| W["Worker"]
-    W -->|"claim email, save result"| DB
-    W -->|"rate limit check, Lua script"| Q
-    W -->|"send"| SMTP["Ethereal SMTP"]
-    W -->|"sender limit hit"| SL["Slack"]
-    W -->|"update document"| ES
-    R["Reconciler"] -->|"re-add missing jobs"| Q
-    R -->|"find unfinished emails"| DB
+    UI[React dashboard] -->|1 schedule request| API[Express API]
+    API -->|2 save campaign and emails| DB[(MySQL)]
+    API -->|3 add delayed jobs| Q[(Redis and BullMQ)]
+    API -->|4 index emails| ES[(Elasticsearch)]
+    Q -->|5 job is due| W[Worker]
+    W -->|claim email and save result| DB
+    W -->|rate limit check| Q
+    W -->|send| SMTP[Ethereal SMTP]
+    W -->|sender limit hit| SL[Slack]
+    W -->|update document| ES
+    R[Reconciler] -->|re-add missing jobs| Q
+    R -->|find unfinished emails| DB
 ```
 
 ### Scheduling
@@ -191,16 +191,16 @@ What a worker does when a job becomes due:
 
 ```mermaid
 flowchart TD
-    A["Job is due"] --> B{"Claim email in MySQL"}
-    B -->|"already sent or failed"| Z["Done"]
-    B -->|"owned by a live worker"| D["Delay job until the lease expires"]
-    B -->|"claimed"| C{"Rate check: sender, campaign, minimum delay"}
-    C -->|"denied"| E["Release claim, move job to the next free slot"]
-    C -->|"allowed"| F["Send through Ethereal"]
-    F -->|"success"| G["Mark sent"]
-    F -->|"error, retries left"| H["Release claim, BullMQ retries with backoff"]
-    F -->|"error, no retries left"| I["Mark failed"]
-    E -.->|"sender limit only"| S["Slack message, once per sender per window"]
+    A[Job is due] --> B{Claim email in MySQL}
+    B -->|already sent or failed| Z[Done]
+    B -->|owned by a live worker| D[Delay job until the lease expires]
+    B -->|claimed| C{Rate check}
+    C -->|denied| E[Release claim and move job to next free slot]
+    C -->|allowed| F[Send through Ethereal]
+    F -->|success| G[Mark sent]
+    F -->|error and retries left| H[Release claim and let BullMQ retry]
+    F -->|error and no retries left| I[Mark failed]
+    E -->|sender limit hit| S[Slack message once per window]
 ```
 
 ### Persistence on restart
