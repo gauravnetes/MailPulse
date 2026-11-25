@@ -3,7 +3,7 @@ services:
     name: reachinbox-scheduler-api
     runtime: node
     plan: free
-    buildCommand: npm install && npx prisma generate --workspace=backend && npm run build --workspace=backend
+    buildCommand: npm install && npm run db:generate --workspace=backend && npm run build --workspace=backend
     startCommand: npm run start --workspace=backend
     healthCheckPath: /health
     envVars:
