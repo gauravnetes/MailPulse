@@ -17,12 +17,12 @@ export function Button({
   ...props
 }: ButtonProps) {
   const base =
-    'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-[#00A859]/30 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer';
+    'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/30 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer';
 
   const variants = {
-    primary: 'bg-[#00A859] text-white hover:bg-[#00924D]',
-    outline: 'border border-[#00A859] bg-white text-[#00A859] hover:bg-[#E6F6EE]',
-    ghost: 'bg-transparent text-gray-600 hover:bg-gray-100',
+    primary: 'bg-[#4F46E5] text-white shadow-xs hover:bg-[#4338CA]',
+    outline: 'border border-[#4F46E5] bg-white text-[#4F46E5] hover:bg-[#EEF2FF]',
+    ghost: 'bg-transparent text-slate-600 hover:bg-slate-100',
     danger: 'border border-red-200 bg-red-50 text-red-700 hover:bg-red-100',
   };
 

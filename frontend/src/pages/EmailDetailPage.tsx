@@ -94,7 +94,7 @@ export function EmailDetailPage() {
               href={email.previewUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-[#00A859] hover:underline"
+              className="inline-flex items-center gap-1 font-medium text-[#4F46E5] hover:underline"
             >
               View in Ethereal <ExternalLink className="h-3 w-3" />
             </a>

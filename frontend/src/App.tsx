@@ -29,8 +29,8 @@ function AppRoutes() {
 
   if (isLoading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-[#F9FAFB]">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#00A859] border-t-transparent" />
+      <div className="flex h-screen items-center justify-center bg-[#F8FAFC]">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#4F46E5] border-t-transparent" />
       </div>
     );
   }

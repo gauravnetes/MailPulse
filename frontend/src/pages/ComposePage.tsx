@@ -188,8 +188,8 @@ export function ComposePage() {
               title="Schedule for later"
               className={`flex h-9 w-9 items-center justify-center rounded-lg border transition-colors cursor-pointer ${
                 scheduledFor
-                  ? 'border-[#00A859] bg-[#E6F6EE] text-[#00A859]'
-                  : 'border-gray-200 text-gray-500 hover:bg-gray-100'
+                  ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#4F46E5]'
+                  : 'border-slate-200 text-slate-500 hover:bg-slate-100'
               }`}
             >
               <Clock className="h-4 w-4" />
@@ -202,7 +202,7 @@ export function ComposePage() {
                   type="datetime-local"
                   value={draftDate}
                   onChange={(e) => setDraftDate(e.target.value)}
-                  className="mb-3 w-full rounded-lg border border-gray-200 px-3 py-2 text-xs text-gray-800 focus:border-[#00A859] focus:outline-none"
+                  className="mb-3 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:border-[#4F46E5] focus:outline-none"
                 />
                 <div className="mb-4 flex flex-col gap-1">
                   {[
@@ -286,7 +286,7 @@ export function ComposePage() {
                 value={senderId}
                 onChange={(e) => setSenderId(e.target.value)}
                 disabled={loadingSenders}
-                className="flex-1 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-900 focus:border-[#00A859] focus:bg-white focus:outline-none"
+                className="flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-[#4F46E5] focus:bg-white focus:outline-none"
               >
                 {senders.length === 0 && <option value="">No senders — create one</option>}
                 {senders.map((s) => (
@@ -311,17 +311,17 @@ export function ComposePage() {
           <div className="flex items-start gap-4 border-b border-gray-100 pb-3">
             <label className="w-24 shrink-0 pt-2 text-sm font-medium text-gray-500">To</label>
             <div className="flex flex-1 flex-col gap-2">
-              <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-1.5 focus-within:border-[#00A859]">
+              <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 focus-within:border-[#4F46E5]">
                 {visibleChips.map((email) => (
                   <span
                     key={email}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#E6F6EE] px-2.5 py-0.5 text-xs font-medium text-[#00A859]"
+                    className="inline-flex items-center gap-1 rounded-full bg-[#EEF2FF] px-2.5 py-0.5 text-xs font-medium text-[#4F46E5]"
                   >
                     {email}
                     <button
                       type="button"
                       onClick={() => setRecipients((prev) => prev.filter((r) => r !== email))}
-                      className="hover:text-emerald-900 cursor-pointer"
+                      className="hover:text-indigo-900 cursor-pointer"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -357,7 +357,7 @@ export function ComposePage() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold text-[#00A859] hover:bg-[#E6F6EE] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold text-[#4F46E5] hover:bg-[#EEF2FF] cursor-pointer"
                 >
                   <Upload className="h-3.5 w-3.5" />
                   Upload List
@@ -399,21 +399,21 @@ export function ComposePage() {
                 min={0}
                 value={delaySeconds}
                 onChange={(e) => setDelaySeconds(Number(e.target.value))}
-                className="w-20 rounded-lg border border-gray-200 px-2.5 py-1.5 text-center text-sm text-gray-900 focus:border-[#00A859] focus:outline-none"
+                className="w-20 rounded-lg border border-slate-200 px-2.5 py-1.5 text-center text-sm text-slate-900 focus:border-[#4F46E5] focus:outline-none"
               />
-              <span className="text-xs text-gray-400">sec</span>
+              <span className="text-xs text-slate-400">sec</span>
             </div>
 
             <div className="flex items-center gap-3">
-              <label className="text-sm font-medium text-gray-500">
-                Hourly Limit <span className="text-xs text-gray-400">(campaign cap)</span>
+              <label className="text-sm font-medium text-slate-500">
+                Hourly Limit <span className="text-xs text-slate-400">(campaign cap)</span>
               </label>
               <input
                 type="number"
                 min={1}
                 value={hourlyLimit}
                 onChange={(e) => setHourlyLimit(Number(e.target.value))}
-                className="w-20 rounded-lg border border-gray-200 px-2.5 py-1.5 text-center text-sm text-gray-900 focus:border-[#00A859] focus:outline-none"
+                className="w-20 rounded-lg border border-slate-200 px-2.5 py-1.5 text-center text-sm text-slate-900 focus:border-[#4F46E5] focus:outline-none"
               />
               {hourlyLimit > 200 && (
                 <span className="text-xs text-amber-600">

@@ -108,7 +108,7 @@ export function EmailsListPage({
                 </Badge>
               ) : email.status === 'sent' ? (
                 <Badge variant="neutral">
-                  <CheckCircle2 className="h-3 w-3 text-[#00A859]" />
+                  <CheckCircle2 className="h-3 w-3 text-[#4F46E5]" />
                   Sent
                 </Badge>
               ) : (
@@ -132,7 +132,7 @@ export function EmailsListPage({
                   target="_blank"
                   rel="noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  className="inline-flex items-center gap-1 text-[#00A859] hover:underline"
+                  className="inline-flex items-center gap-1 text-[#4F46E5] hover:underline"
                 >
                   Ethereal <ExternalLink className="h-3 w-3" />
                 </a>

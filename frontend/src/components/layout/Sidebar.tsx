@@ -20,6 +20,7 @@ export function Sidebar({ user }: { user: User }) {
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const { data: stats } = useQuery({
@@ -68,13 +69,13 @@ export function Sidebar({ user }: { user: User }) {
     .toUpperCase();
 
   return (
-    <aside className="flex w-64 shrink-0 flex-col border-r border-gray-200 bg-white px-4 py-5">
+    <aside className="flex w-64 shrink-0 flex-col border-r border-slate-200/80 bg-white px-4 py-5">
       {/* Brand logo */}
-      <div className="mb-5 flex items-center gap-2 px-1">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#00A859] text-sm font-bold text-white">
-          ONB
+      <div className="mb-5 flex items-center gap-2.5 px-1">
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#4F46E5] to-[#6366F1] text-xs font-bold tracking-tight text-white shadow-xs">
+          MP
         </div>
-        <span className="text-base font-bold tracking-tight text-gray-900">ReachInbox</span>
+        <span className="text-base font-bold tracking-tight text-slate-900">MailPulse</span>
       </div>
 
       {/* Account dropdown */}
@@ -83,10 +84,16 @@ export function Sidebar({ user }: { user: User }) {
           onClick={() => setMenuOpen((o) => !o)}
           className="flex w-full items-center gap-2.5 rounded-xl border border-gray-200 bg-gray-50/70 p-2.5 text-left transition-colors hover:bg-gray-100 cursor-pointer"
         >
-          {user.avatarUrl ? (
-            <img src={user.avatarUrl} alt={user.name} className="h-8 w-8 rounded-full object-cover" />
+          {user.avatarUrl && !avatarFailed ? (
+            <img
+              src={user.avatarUrl}
+              alt={user.name}
+              referrerPolicy="no-referrer"
+              onError={() => setAvatarFailed(true)}
+              className="h-8 w-8 rounded-full object-cover"
+            />
           ) : (
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E6F6EE] text-xs font-semibold text-[#00A859]">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EEF2FF] text-xs font-semibold text-[#4F46E5]">
               {initials}
             </div>
           )}
@@ -108,7 +115,7 @@ export function Sidebar({ user }: { user: User }) {
                 className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-100 cursor-pointer"
               >
                 <span className="flex items-center gap-2">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#00A859]" />
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#4F46E5]" />
                   Slack ({slack.channel || 'connected'})
                 </span>
                 <span className="text-[11px] text-red-600">Disconnect</span>
@@ -137,14 +144,14 @@ export function Sidebar({ user }: { user: User }) {
       {/* Compose button */}
       <button
         onClick={() => navigate('/compose')}
-        className="mb-6 flex w-full items-center justify-center gap-2 rounded-xl border border-[#00A859] bg-white px-4 py-2.5 text-sm font-semibold text-[#00A859] transition-colors hover:bg-[#E6F6EE] cursor-pointer"
+        className="mb-6 flex w-full items-center justify-center gap-2 rounded-xl border border-[#4F46E5] bg-white px-4 py-2.5 text-sm font-semibold text-[#4F46E5] transition-colors hover:bg-[#EEF2FF] cursor-pointer"
       >
         <PenSquare className="h-4 w-4" />
         Compose
       </button>
 
       {/* CORE navigation */}
-      <div className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+      <div className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
         CORE
       </div>
       <nav className="flex flex-col gap-1">
@@ -153,8 +160,8 @@ export function Sidebar({ user }: { user: User }) {
           className={({ isActive }) =>
             `flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
               isActive
-                ? 'bg-[#E6F6EE] text-[#00A859]'
-                : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+                ? 'bg-[#EEF2FF] text-[#4F46E5]'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
             }`
           }
         >
@@ -170,8 +177,8 @@ export function Sidebar({ user }: { user: User }) {
           className={({ isActive }) =>
             `flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
               isActive
-                ? 'bg-[#E6F6EE] text-[#00A859]'
-                : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+                ? 'bg-[#EEF2FF] text-[#4F46E5]'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
             }`
           }
         >

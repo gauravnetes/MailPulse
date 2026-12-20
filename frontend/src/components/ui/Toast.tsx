@@ -38,7 +38,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             }`}
           >
             {t.type === 'success' ? (
-              <CheckCircle2 className="h-4 w-4 text-[#00A859]" />
+              <CheckCircle2 className="h-4 w-4 text-[#4F46E5]" />
             ) : (
               <AlertCircle className="h-4 w-4 text-red-500" />
             )}

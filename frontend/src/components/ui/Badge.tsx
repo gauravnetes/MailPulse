@@ -6,10 +6,10 @@ interface BadgeProps {
 }
 
 const styles = {
-  orange: 'bg-orange-50 text-orange-700 border-orange-200',
-  neutral: 'bg-gray-100 text-gray-700 border-gray-200',
-  red: 'bg-red-50 text-red-700 border-red-200',
-  green: 'bg-[#E6F6EE] text-[#00A859] border-emerald-200',
+  orange: 'bg-amber-50 text-amber-700 border-amber-200/80',
+  neutral: 'bg-slate-100 text-slate-700 border-slate-200/80',
+  red: 'bg-red-50 text-red-700 border-red-200/80',
+  green: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
 };
 
 export function Badge({ variant, children }: BadgeProps) {
