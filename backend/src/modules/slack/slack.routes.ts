@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import https from 'https';
 import { requireAuth, getUser } from '../../middleware/auth';
 import { prisma } from '../../lib/prisma';
+import { redis } from '../../lib/redis';
 import { encrypt } from '../../lib/crypto';
 import { env } from '../../config/env';
 import { createError } from '../../middleware/error';
@@ -24,18 +25,26 @@ slackRouter.get('/status', requireAuth, async (req: Request, res: Response, next
   }
 });
 
-slackRouter.get('/connect', requireAuth, (req: Request, res: Response) => {
-  const state = crypto.randomBytes(16).toString('hex');
-  (req.session as any).slackState = state;
+slackRouter.get('/connect', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { id: userId } = getUser(req);
+    const state = crypto.randomBytes(16).toString('hex');
+    (req.session as any).slackState = state;
+    // Also store state -> userId in Redis (5m TTL) so OAuth callbacks via HTTPS tunnels
+    // (e.g. cloudflared/ngrok on a different host than localhost) still resolve the user.
+    await redis.set(`slack-oauth:${state}`, userId, 'EX', 300);
 
-  const params = new URLSearchParams({
-    client_id: env.SLACK_CLIENT_ID,
-    scope: 'incoming-webhook',
-    redirect_uri: env.SLACK_REDIRECT_URI,
-    state,
-  });
+    const params = new URLSearchParams({
+      client_id: env.SLACK_CLIENT_ID,
+      scope: 'incoming-webhook',
+      redirect_uri: env.SLACK_REDIRECT_URI,
+      state,
+    });
 
-  res.redirect(`https://slack.com/oauth/v2/authorize?${params}`);
+    res.redirect(`https://slack.com/oauth/v2/authorize?${params}`);
+  } catch (err) {
+    next(err);
+  }
 });
 
 slackRouter.get('/callback', async (req: Request, res: Response, next: NextFunction) => {
@@ -43,14 +52,20 @@ slackRouter.get('/callback', async (req: Request, res: Response, next: NextFunct
     const { code, state, error } = req.query as Record<string, string>;
 
     if (error) throw createError(`Slack OAuth error: ${error}`, 400, 'SLACK_OAUTH_ERROR');
+    if (!state) throw createError('Missing Slack OAuth state', 403, 'SLACK_STATE_MISMATCH');
 
-    const userId = (req.session as any)?.user?.id;
-    if (!userId) throw createError('Not authenticated', 401, 'UNAUTHORIZED');
+    const savedState = (req.session as any)?.slackState;
+    if (req.session) delete (req.session as any).slackState;
 
-    const savedState = (req.session as any).slackState;
-    delete (req.session as any).slackState;
-    if (!state || state !== savedState) {
-      throw createError('Slack OAuth state mismatch', 403, 'SLACK_STATE_MISMATCH');
+    const redisKey = `slack-oauth:${state}`;
+    const redisUserId = await redis.get(redisKey);
+    if (redisUserId) await redis.del(redisKey);
+
+    const sessionUserId = (req.session as any)?.user?.id;
+    const userId = sessionUserId && savedState === state ? sessionUserId : redisUserId;
+
+    if (!userId) {
+      throw createError('Slack OAuth state mismatch or expired', 403, 'SLACK_STATE_MISMATCH');
     }
 
     const tokenData = await exchangeSlackCode(code, env.SLACK_REDIRECT_URI);

@@ -1,4 +1,4 @@
-# ReachInbox Email Job Scheduler
+# MailPulse
 
 A full-stack email scheduler. You upload a list of recipients, pick a start time, and the system sends one email per recipient at the right time, even if the server restarts.
 
