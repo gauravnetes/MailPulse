@@ -4,7 +4,7 @@ A full-stack email scheduler. You upload a list of recipients, pick a start time
 
 **Stack:** Express + TypeScript, MySQL 8 (Prisma), BullMQ + Redis, Elasticsearch, Nodemailer with Ethereal SMTP, Slack OAuth, React + Vite + Tailwind.
 
-**Demo video (5 min):** `(https://youtu.be/QwEfuf7874k)`
+**Demo video (5 min):** [Watch the demo on YouTube](https://youtu.be/QwEfuf7874k)
 
 ---
 
